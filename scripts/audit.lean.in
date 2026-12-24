@@ -1,0 +1,26 @@
+-- Фрагмент подключается после импортов в scripts/check.py.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for m in #[EXPECTED_MODULES] do
+    if (env.getModuleIdx? m).isNone then
+      throwError "В сборке отсутствует {m}. Проверьте импорты в Geometry.lean"
+  let mut modules := 0
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!
+    if !m.toString.startsWith "Geometry.Ticket" then continue
+    modules := modules + 1
+    let names := env.header.moduleData[i]!.constNames
+    if names.isEmpty then throwError "Пустой модуль {m}"
+    -- Тот же обход, что у #print axioms, для всех констант модуля.
+    let deps ← names.mapM fun c ↦ collectAxiomsCore c
+    let mut used : NameSet := {}
+    for c in names, d in deps do
+      unless d.unresolved.isEmpty do
+        throwError "Не удалось проверить зависимости {c}: {d.unresolved}"
+      for a in d.axioms do
+        unless #[`propext, `Classical.choice, `Quot.sound].contains a do
+          throwError "Лишняя аксиома {a} у {c}"
+        used := used.insert a
+    logInfo m!"{m} — проверено констант {names.size}, аксиомы {used.toList}"
+  if modules == 0 then throwError "Не найдено ни одного модуля билетов"
