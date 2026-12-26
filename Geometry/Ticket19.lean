@@ -24,7 +24,7 @@ set_option linter.style.header false
 * `basis_family` — тот же вывод для семейства базисов.
 -/
 
-public section
+@[expose] public section
 
 open Module Set Matrix
 
