@@ -5,3 +5,13 @@ import Geometry.Ticket19
 import Geometry.Ticket20
 import Geometry.Ticket31
 import Geometry.Ticket32
+import Geometry.Ticket33
+import Geometry.Ticket34
+import Geometry.Ticket35
+import Geometry.Ticket36
+import Geometry.Ticket06
+import Geometry.Ticket13
+import Geometry.Ticket21
+import Geometry.Ticket23
+import Geometry.Ticket05
+import Geometry.Ticket10
